@@ -36,7 +36,25 @@ let sky=new T.Mesh(new T.SphereGeometry(130,36,18),new T.ShaderMaterial({
  #include <colorspace_fragment>
  }`}))
 scene.add(sky)
-let light=neighborhood(scene)
+controls.rotateSpeed=mobile?.48:.66
+const obstacles=[]
+let light=neighborhood(scene,obstacles)
+// Clamp the camera along its sight line while keeping the intended orbit radius.
+function avoidWalls(){
+ const origin=controls.target,delta=cam.position.clone().sub(origin)
+ let limit=1
+ for(const [p,angle,w,d,h] of obstacles){
+  const o=origin.clone().sub(p),c=Math.cos(angle),s=Math.sin(angle)
+  let enter=0,exit=1
+  for(const [q,v,b] of [[o.x*c-o.z*s,delta.x*c-delta.z*s,w],[o.z*c+o.x*s,delta.z*c+delta.x*s,d],[o.y,delta.y,h]]){
+   if(Math.abs(v)<1e-6){if(Math.abs(q)>b)exit=-1;continue}
+   const a=(-b-q)/v,t=(b-q)/v
+   enter=Math.max(enter,Math.min(a,t));exit=Math.min(exit,Math.max(a,t))
+  }
+  if(enter>.015&&exit>enter)limit=Math.min(limit,enter)
+ }
+ cam.position.copy(origin).addScaledVector(delta,limit)
+}
 function active(id,val){$(id).setAttribute('aria-pressed',val)}
 let dirty=true,wide=false,walking=false,pins=false,index=0,turn=0,tilt=0
 function time(dark){
@@ -65,7 +83,7 @@ function goto(i,mode='orbit'){
  $('joystick').hidden=!walking;controls.enabled=!walking&&!wide
  cam.position.set(...from);controls.target.set(...to);cam.zoom=1
  cam.fov=fov+(innerWidth<innerHeight?17:0);cam.updateProjectionMatrix();controls.update()
- turn=0;tilt=-.016
+ turn=0;tilt=-.016;drag=null
  if(walking){cam.position.set(4,1.68,-4);turn=.85;hint(mobile?'Drag to look · Use the stick to walk':'Drag to look · WASD or arrows to walk')}
  if(wide){cam.position.set(0,5,0);hint('Drag to look around')}
  $('place').innerHTML=(wide?'Panorama':walking?'Walk':title)+' <span style="font-size:11px">⌃</span>'
@@ -125,7 +143,7 @@ function step(dt){
 }
 // Three adjacent perspective views are reprojected onto a cylinder, preserving verticals.
 let panels,screen,ortho
-function span(){return Math.min(3.16,Math.min(3.16,innerWidth/innerHeight*2.28)/cam.zoom)}
+function span(){return Math.min(3.48,Math.min(3.16,innerWidth/innerHeight*2.28)/cam.zoom)}
 function panorama(){
  if(!panels){
   panels=[0,1,2].map(()=>new T.WebGLRenderTarget(1,1))
@@ -160,9 +178,11 @@ onresize=resize
 function draw(){
  if(walking)cam.rotation.set(tilt,-turn,0,'YXZ')
  if(cam.position.y<.45)cam.position.y=.45
+ const intended=cam.position.clone()
+ if(controls.enabled)avoidWalls()
  sky.position.copy(cam.position)
  if(wide)panorama();else r.render(scene,cam)
- labels();dirty=false
+ labels();cam.position.copy(intended);dirty=false
 }
 let last=performance.now()
 function tick(now){
@@ -170,6 +190,8 @@ function tick(now){
  if(dirty)draw()
  requestAnimationFrame(tick)
 }
-resize();time(false);goto(0);draw()
-$('loader').hidden=true;hint(mobile?'Drag to orbit · Pinch to zoom · Two fingers to pan':'Drag to orbit · Scroll to zoom · Right-drag to pan')
+const query=new URLSearchParams(location.search),preset=query.get('view')
+const start=Math.max(0,views.findIndex(([name])=>name.toLowerCase().replace(' ','-')===preset))
+resize();time(query.get('time')==='night');goto(start,preset==='panorama'?'wide':preset==='walk'?'walk':'orbit');draw()
+$('loader').hidden=true;if(!wide&&!walking)hint(mobile?'Drag to orbit · Pinch to zoom · Two fingers to pan':'Drag to orbit · Scroll to zoom · Right-drag to pan')
 requestAnimationFrame(tick)

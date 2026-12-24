@@ -6,6 +6,8 @@
 
 An interactive exterior study of a tropical courtyard. The model is reconstructed by eye from six private reference views. Building depths, hidden elevations, the surrounding streetscape and the night lighting are interpretations. The project contains no original photographs, location metadata or surveyed dimensions.
 
+[Panorama](https://henrymeraldcompany-bit.github.io/neighborhood-3d/?view=panorama) · [Night at the gate](https://henrymeraldcompany-bit.github.io/neighborhood-3d/?view=courtyard&time=night) · [Walk](https://henrymeraldcompany-bit.github.io/neighborhood-3d/?view=walk)
+
 ### Explore
 
 - Drag the balcony view to orbit. Pinch or scroll to zoom. Pan with two fingers or the right mouse button.

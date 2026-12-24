@@ -42,7 +42,7 @@ function texture(type,n=512){
  let tex=new T.DataTexture(new Uint8Array(data.buffer),n,n);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace
  tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.anisotropy=4;tex.needsUpdate=true;return tex
 }
-export function neighborhood(scene){
+export function neighborhood(scene,obstacles){
  seed=583
  const mobile=matchMedia("(pointer:coarse)").matches, materials={},batches={},glows=[],spots=[]
  for(let key of ['plaster','roof','tiles','soil','bark','dish','leaf','solid','lit','glass','shade']){
@@ -104,7 +104,7 @@ export function neighborhood(scene){
   let pos=g.attributes.position,uv=g.attributes.uv,colors=[]
   for(let i=0;i<pos.count;i++){
    let x=pos.getX(i),z=pos.getZ(i),soil=sin(x*1.3+sin(.8*z))+sin(z*1.6)+cos(x*.65+z*.29)
-   pos.setY(i,-.045+soil*.017+r(-.01,.01));uv.setXY(i,x/6,z/6)
+   pos.setY(i,-.008+soil*.005+r(-.004,.004));uv.setXY(i,x/6,z/6)
    let c=tint(sand,r(.88,1.08)+soil*.046);colors.push(c.r,c.g,c.b)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
@@ -137,7 +137,7 @@ export function neighborhood(scene){
  }
  function house(p,ang,w,d,floors,c,roof,rise,style='',far=false){
   let H=3.15*floors+.34,[pt,B]=frame(p,ang)
-  shade(p,w*.96,d*.9,.94,ang);B(0,H/2,0,w,H,d,c,'plaster')
+  obstacles.push([p,ang,w/2+.91,d/2+.91,H+rise+.19]);shade(p,w*.96,d*.9,.94,ang);B(0,H/2,0,w,H,d,c,'plaster')
   B(0,.29,0,w+.11,.58,d+.11,tint(c,.45),'plaster')
   B(0,H-.15,0,w+.2,.22,d+.2,tint(c,.67))
   hip(pt(0,H,0),ang,w+1.35,d+1.35,rise,roof,style==='tile',!far)
@@ -176,14 +176,14 @@ export function neighborhood(scene){
   }
  }
  function tank(p,axis,length,rad,old=false,closed=false){
-  let at=f=>add(p,axis,length*f),color=old?0x514941:0x25252a
+  let at=f=>add(p,axis,length*f),color=old?0x514b49:0x25252a
   let bands=[[0,.77],[.025,.88],[.08,.97],[.13,1],[.86,1],[.93,.96],[.98,.9],[1,.82]]
   for(let i=1;i<bands.length;i++){
    let [s,u]=bands[i-1],[t,v]=bands[i];tube(at(s),at(t),rad*u,color,26,rad*v,old?'bark':'plaster')
   }
   for(let i of [.13,.24,.48,.52,.75,.86])tube(at(i),at(i+.017),rad*1.018,old?0x615954:0x3e3c3d,26)
   tube(at(0),at(.007),rad*.78,old?0x875433:color,26,rad*.78,'plaster',true)
-  tube(at(.994),at(1),rad*.83,old?0x795d45:color,26,rad*.82,'plaster',true)
+  tube(at(.994),at(1),rad*.83,old?0x855d37:color,26,rad*.82,'plaster',true)
   if(!closed){
    tube(at(1),at(1.055),rad*.37,iron,24,rad*.37,'solid',true)
    tube(at(1.055),at(1.056),rad*.32,0x100f11,24,rad*.32,'solid',true)
@@ -211,12 +211,12 @@ export function neighborhood(scene){
  }
  // Skyline behind the grove
  house(V(-32,0,1),1.58,12,11,3,0xd5c3a5,0xab8e7b,2.9,'flats')
- house(V(-29,0,-14),1.15,15,14,2,0xf1b48d,0x988c87,6,'tile')
- house(V(-30,0,-33),.48,23,13,4,0xe69a59,0xc68b75,3.6,'flats')
- house(V(-14,0,-29),.42,10,12,3,0xb7b7a4,0xe2c6aa,2.2,'flats')
- house(V(0,0,-37),.03,21,12,3,0xaaa9a2,0xe1bfa8,2.8,'grey')
+ house(V(-29,0,-14),1.15,15,14,2,0xf1b48d,0x938c86,7.15,'tile')
+ house(V(-30,0,-33),.48,23,13,5,0xf8ad61,0xc68b75,3.6,'flats')
+ house(V(-14,0,-29), .42,10,12,3,0xb7b7a4,0xe2c6aa,3.12,'flats')
+ house(V(0,0,-37),.03,21,12,3,0xaaa9a2,0xe1bfa8,3.45,'grey')
  house(V(21,0,-42),-.47,20,11,3,0xe4b27d,0x906752,1.05,'flats')
- house(V(32,0,-23),-.91,22,14,3,0xd49a7b,0xbd8972,2.4,'peach')
+ house(V(32,0,-23),-.91,22,14,3,0xe4a67e,0xbd8972,2.4,'peach')
  house(V(29,0,-7),-1.21,12,10,2,0xa69375,0x96816b,.45,'grey')
  tower(polar(607,27),8.01,true);tower(polar(943,28),9.52,false);tank(V(4,9.95,-32),up,1.72,.77)
  for(let i=0;i<22;i++){
@@ -246,28 +246,28 @@ export function neighborhood(scene){
   for(let i=0;i<6;i++)B(-1.03,2.09-i*.061,.15,r(.16,.34),.012,.01,iron)
   shade(gate,8,1.5,.86,ga)
   for(let j of [-1,1]){
-   let a=P(-3.9,0,-1+j*.73);post(a,9.4,.14,0x60534a,'bark',8,.094)
+   let a=P(-5.45,-.1,-1+j*.73);post(a,9.4,.14,0x60534a,'bark',8,.094)
    for(let y of [7.5,8.35,9.18]){
-    B(-3.9,y,-1+j*.73,2.15,.084,.09,iron)
+    B(-5.45,y,-1+j*.73,2.15,.084,.09,iron)
     for(let i of [-1,0,1]){
-     let p=P(-3.9+.83*i,y,-1+j*.73);post(p,.25,.054,0xb09d87)
+     let p=P(-5.45+.83*i,y,-1+j*.73);post(p,.25,.054,0xb09d87)
      for(let t of [.08,.14,.2])post(add(p,up,t),.037,.082,0x51453c)
      wire(add(p,up,.25),P(17,y-.64+i*.26,-1+j*1.1),r(.86,1.6),.016)
     }
    }
   }
-  B(-3.9,5.84,-1,1.35,1.5,1.5,0x393534,'plaster')
-  for(let i=0;i<15;i++)B(-4.55+i*.09,5.84,-.21,.042,1.29,.19,iron)
-  post(P(-.93,0,.57),8.42,.095,cement)
+  B(-5.45,5.84,-1,1.35,1.5,1.5,0x393534,'plaster')
+  for(let i=0;i<15;i++)B(-6.1+i*.09,5.84,-.21,.042,1.29,.19,iron)
+  post(P(-3.68,-.08,.57),8.42,.095,cement)
   for(let i=0;i<17;i++){
-   let h=r(5.45,8.1),p=P(-3.9,h,-.21),b=P(-.93,h+r(-.6,.5),.56)
+   let h=r(5.45,8.1),p=P(-5.45,h,-.21),b=P(-3.68,h+r(-.6,.5),.56)
    wire(p,b,r(.01,.55),.018);wire(b,P(11,r(4.7,7.12),1.6),r(.12,1),r(.011,.024))
    wire(p,P(-17,r(4.7,9),-6),r(.45,1.4))
   }
  }
  {
   let p=polar(1321,16.7),[P,B]=frame(p,-.6)
-  B(0,1.18,0,3.4,2.38,3.6,0x664633,'plaster');B(0,2.44,0,3.84,.15,4.17,0x625148,'roof')
+  obstacles.push([p,-.6,2.03,2.2,2.75]);B(0,1.18,0,3.4,2.38,3.6,0x664633,'plaster');B(0,2.44,0,3.84,.15,4.17,0x625148,'roof')
   B(.37,1.06,1.85,1.21,2.11,.12,0x48342a,'bark');B(-.92,.44,2,.52,.88,.14,0xb39978)
   for(let i=0;i<18;i++)B(-1.66+i*.19,1.2,1.824,.02,2.39,.035,rust)
   shade(p,3,3,.86)
@@ -279,7 +279,7 @@ export function neighborhood(scene){
  // Ochre house on the right with cantilevered, grilled veranda
  {
   let p=V(16,0,-1.05),ang=-1.97,[P,B]=frame(p,ang),c=0xc09456
-  B(0,3.34,0,9,6.69,7,c,'plaster');shade(p,8,7,.91,ang)
+  obstacles.push([P(0,0,.5),ang,5.3,5.11,9.55]);B(0,3.34,0,9,6.69,7,c,'plaster');shade(p,8,7,.91,ang)
   hip(P(0,6.84,.48),ang,10.2,9.67,2.56,0xb0a18a)
   B(-1.52,3.31,4.2,6.15,.27,1.69,c);B(-1.5,3.84,4.95,6.14,1.03,.19,c,'plaster')
   for(let i of [-4.41,1.41])B(i,5.01,4.2,.33,3.47,1.7,c,'plaster')
@@ -430,8 +430,9 @@ export function neighborhood(scene){
  for(let j=0;j<32;j++){
   let p=polar(pick([740,1495,1510])+r(-29,29),r(11.8,12.34),.1)
   if(p.x>3)p.multiplyScalar(1.51)
-  p.y=r(-.048,.058);let c=pick([0xb0ada2,0x728891,0x787467,0x9c8763,0xe3d6bc])
-  post(p,.27,.16,c,'plaster',6,.114);post(add(p,up,.27),.057,.086,c);shade(p,.47,.51,.66)
+  p.y=r(-.07,-.014);let c=pick([0xb0ada2,0x728891,0x787467,0x9c8763,0xe3d6bc])
+  let apex=add(p,dir(j),.062,.19+.094*sin(j))
+  tube(p,apex,.16,c,6,.112,'plaster',true);tube(apex,add(p,up,.27),.112,c,6,.043,'plaster',true);post(add(p,up,.27),.057,.086,c);shade(p,.47,.51,.52)
  }
  flush();ground()
  // Warm pools on the earth at night
