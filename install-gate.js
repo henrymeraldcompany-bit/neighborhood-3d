@@ -6,6 +6,7 @@ const label=document.getElementById('install-label');
 const instructions=document.getElementById('install-instructions');
 const status=document.getElementById('install-status');
 const installedLink=document.getElementById('installed-link');
+const continueWeb=document.getElementById('continue-web');
 const reinstall=document.getElementById('reinstall-link');
 const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const android=/Android/i.test(navigator.userAgent);
@@ -84,12 +85,13 @@ button.addEventListener('click',async()=>{
  }else if(!installed&&!instructions.hidden){return}
  else if(!installed)manualInstall();
 });
+continueWeb.addEventListener('click',()=>start());
 installedLink.addEventListener('click',()=>{setInstalled(true);launch(true)});
 reinstall.addEventListener('click',()=>{setInstalled(false);manualInstall()});
 function start(){
  if(started)return;
  started=true;gate.hidden=true;viewer.hidden=false;
- if(!legacyPages)remember(true);
+ if(!legacyPages&&isStandalone())remember(true);
  import('./app.js').catch(error=>{
   const span=document.querySelector('#loader span');
   if(span)span.textContent='Could not load the 3D scene. Check your connection and reopen Palm Court.';
