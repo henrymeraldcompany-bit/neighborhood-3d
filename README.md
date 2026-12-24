@@ -23,6 +23,7 @@ Serve this directory with `python3 -m http.server 8080` and open http://localhos
 
 The static site loads its own files only. The geometry, material maps and cloud shader are generated at runtime in `model.js` and `app.js`. The bundled Three.js r170 module includes OrbitControls. See [the MIT license](THREE-LICENSE.txt).
 
-### Vercel install-first PWA migration
-The Vercel origin shows an installation-only landing screen in regular browser tabs. Android Chromium can use its browser install prompt; iPhone and iPad Safari require Share → Add to Home Screen. The original 3D viewer is loaded only in standalone display mode. If the app is removed, a browser visit shows the install screen again: no persistent installed flag is used. Browsers and operating systems control whether links launch installed apps; a website cannot force installation or universally force deep-link launching. The UI gate is not DRM.
-During migration the original GitHub Pages URL retains its old viewer behavior; move to the Vercel URL once it has been verified. No reference photos are published.
+### Install-first PWA
+Live Cloudflare Pages: https://henry3d.pages.dev/. Vercel remains a secondary live origin at https://henry3d.vercel.app/. The original GitHub Pages benchmark remains unchanged while hosting is tested.
+
+A browser-native installation prompt is used when supported. The gate switches to Open App after confirmation; it attempts one in-scope navigation for OS link capture and offers Home Screen guidance only when the user requests help opening. Android Chromium may expose installed-app detection; iOS and other browsers can require manual installation or launching. A limited local hint is cleared by a new install prompt. No browser-independent installed-app or uninstall detector exists. Only actual standalone display mode loads the 3D viewer (except the legacy GitHub Pages benchmark); the gate is a UI feature, not DRM. Core same-origin scene assets are cached for offline use after the first successful service-worker install.

@@ -40,7 +40,7 @@ nav{bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-
 .install-summary{max-width:310px;margin:15px auto 25px;color:#c8d5c5;line-height:1.55;font-size:15px}
 #install-button{width:100%;min-height:62px;border-radius:18px;background:#dcf6ac;color:#172b22;font-size:18px;font-weight:750;box-shadow:0 8px 30px #aacd6c22;gap:10px}
 #install-button:hover{background:#e6ffc2}
-#install-platform{margin:19px 0 7px;color:#d1e0be;font-size:13px;font-weight:700}
+#install-platform{display:none}.install-secondary{margin:12px auto 0;color:#d1e0be;font-size:13px;min-height:36px;height:auto;text-decoration:underline}#install-status:empty{display:none}
 #install-instructions{font-size:13px;line-height:1.6;color:#c9d6c5;text-align:left;padding:14px;border:1px solid #ffffff23;border-radius:15px;background:#20382a}
 #install-status{min-height:20px;margin:12px 0 0;color:#cde6aa;font-size:12px}
 .install-footnote{margin:17px 0 0;color:#a5b6a3;font-size:11px;line-height:1.4}
@@ -52,11 +52,11 @@ nav{bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-
  <section class="install-card">
  <img class="install-icon" src="./icons/palm-192.png" alt="Palm Court app icon">
  <p class="install-kicker">A 3D neighborhood experience</p><h1>Palm Court</h1>
- <p class="install-summary">Install Palm Court to explore the neighborhood in its full-screen web app. The 3D viewer is available only when launched as an installed app.</p>
- <button id="install-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Install Web App</span></button>
- <p id="install-platform">Install on Android or iOS</p>
- <div id="install-instructions" hidden></div><p id="install-status" role="status" aria-live="polite"></p>
- <p class="install-footnote">Already installed? Open Palm Court from your Home Screen or app list. If you uninstall it, return here to install again.</p>
+ <p class="install-summary">Your 3D neighborhood, in full screen.</p>
+ <button id="install-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span id="install-label">Install</span></button>
+ <div id="install-instructions" role="status" aria-live="polite" hidden></div><p id="install-status" role="status" aria-live="polite"></p>
+ <button class="install-secondary" id="installed-link" hidden>Already installed?</button>
+ <button class="install-secondary" id="reinstall-link" hidden>Install again</button>
  </section>
 </main>
 <div id="viewer" hidden>
