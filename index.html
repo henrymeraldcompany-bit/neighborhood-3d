@@ -4,7 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Palm Court · A 3D neighborhood</title>
 <meta name="theme-color" content="#17211f">
-<link rel="icon" href="data:,">
+<link rel="icon" href="./icons/palm-court.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/palm-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Palm Court">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#18251d;color:#fff;font:14px system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;overscroll-behavior:none}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 header,aside,nav,#pins,#loader,#walk,#joystick,#hint{position:fixed}
@@ -27,14 +32,40 @@ nav{bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-
 @media(hover:hover){button:not([aria-pressed=true]):hover{background-color:#ffffff29}}
 @media(max-width:600px){header{left:14px;right:12px}.brand{font-size:20px;gap:5px}.brand svg{width:24px}#time button{padding:0 10px}aside{right:11px}nav #place{width:122px;font-size:13px}nav{gap:0;bottom:max(15px,env(safe-area-inset-bottom))}nav .sep{margin:0 2px}#hint{bottom:79px}#time{padding:3px}#time svg{width:16px}.pin{font-size:11px}}
 @media(max-height:480px){aside{top:56%;right:10px}header{top:8px}nav{bottom:8px}#hint{display:none}aside button{height:36px}#list button{height:32px}}
+#viewer{position:fixed;inset:0}#install-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:max(22px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));overflow:auto;background:radial-gradient(ellipse at 20% 15%,#375343 0,transparent 45%),radial-gradient(ellipse at 90% 90%,#405e35 0,transparent 45%),#14271e}
+.install-card{width:min(100%,470px);text-align:center;padding:clamp(24px,5vw,44px);background:#162820dd;border:1px solid #ffffff26;border-radius:32px;box-shadow:0 22px 80px #101b1488}
+.install-icon{width:104px;height:104px;border-radius:26px;box-shadow:0 8px 30px #0004}
+.install-kicker{margin:22px 0 10px;letter-spacing:.18em;color:#b4d1a4;font-size:11px;text-transform:uppercase}
+.install-card h1{margin:0;font:600 clamp(38px,9vw,55px)/1.05 Georgia,serif;color:#f3f6e7;letter-spacing:-1px}
+.install-summary{max-width:310px;margin:15px auto 25px;color:#c8d5c5;line-height:1.55;font-size:15px}
+#install-button{width:100%;min-height:62px;border-radius:18px;background:#dcf6ac;color:#172b22;font-size:18px;font-weight:750;box-shadow:0 8px 30px #aacd6c22;gap:10px}
+#install-button:hover{background:#e6ffc2}
+#install-platform{margin:19px 0 7px;color:#d1e0be;font-size:13px;font-weight:700}
+#install-instructions{font-size:13px;line-height:1.6;color:#c9d6c5;text-align:left;padding:14px;border:1px solid #ffffff23;border-radius:15px;background:#20382a}
+#install-status{min-height:20px;margin:12px 0 0;color:#cde6aa;font-size:12px}
+.install-footnote{margin:17px 0 0;color:#a5b6a3;font-size:11px;line-height:1.4}
+@media(max-height:650px){.install-card{padding:22px}.install-icon{width:76px;height:76px}.install-kicker{margin-top:13px}.install-summary{margin:10px auto 16px}.install-card h1{font-size:37px}}
 </style>
 </head>
 <body>
+<main id="install-screen" aria-label="Install Palm Court">
+ <section class="install-card">
+ <img class="install-icon" src="./icons/palm-192.png" alt="Palm Court app icon">
+ <p class="install-kicker">A 3D neighborhood experience</p><h1>Palm Court</h1>
+ <p class="install-summary">Install Palm Court to explore the neighborhood in its full-screen web app. The 3D viewer is available only when launched as an installed app.</p>
+ <button id="install-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Install Web App</span></button>
+ <p id="install-platform">Install on Android or iOS</p>
+ <div id="install-instructions" hidden></div><p id="install-status" role="status" aria-live="polite"></p>
+ <p class="install-footnote">Already installed? Open Palm Court from your Home Screen or app list. If you uninstall it, return here to install again.</p>
+ </section>
+</main>
+<div id="viewer" hidden>
 <canvas aria-label="Interactive 3D neighborhood"></canvas><div id="pins"></div>
 <header><div class="brand"><svg viewBox="0 0 36 36"><path d="M13 32Q22 20 17 11M17 11Q8 2 2 16Q8 11 17 11Q6 13 7 22Q11 16 17 11Q20 14 21 22Q25 16 17 11Q27 7 34 15Q31 4 17 11Q25 2 29 4Q21 0 17 11Q16 3 8 3Q15 7 17 11M5 32H27"/></svg>Palm Court</div><div id="time" class="glass"><button id="day" aria-pressed="true">Day</button><button id="night" aria-pressed="false">Night</button></div></header>
 <aside class="glass"><button id="plus" title="Zoom in"></button><button id="minus" title="Zoom out"></button><button id="home" title="Reset view"></button><button id="labels" aria-pressed="false" title="Explore landmarks"></button><button id="full" title="Fullscreen"></button></aside>
 <div id="hint"></div><div id="joystick" hidden><i></i></div>
 <nav class="glass"><div id="list" class="glass" hidden></div><button id="prev" title="Previous view"></button><button id="place" aria-expanded="false">Balcony</button><button id="next" title="Next view"></button><div class="sep"></div><button id="wide" title="Panorama" aria-pressed="false"></button><button id="foot" title="Walk" aria-pressed="false"></button></nav>
 <div id="loader"><b>Palm Court</b><span>Growing the grove…</span></div>
-<script type="module">import('./app.js').catch(e=>{document.querySelector('#loader span').textContent='This scene needs WebGL 2. Try opening it in Chrome with graphics acceleration on.';console.error(e)})</script>
+</div>
+<script type="module" src="./install-gate.js"></script>
 </body></html>

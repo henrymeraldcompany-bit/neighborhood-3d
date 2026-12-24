@@ -22,3 +22,7 @@ An interactive exterior study of a tropical courtyard. The model is reconstructe
 Serve this directory with `python3 -m http.server 8080` and open http://localhost:8080 in a WebGL 2 browser. GitHub Pages can publish the repository root directly from main.
 
 The static site loads its own files only. The geometry, material maps and cloud shader are generated at runtime in `model.js` and `app.js`. The bundled Three.js r170 module includes OrbitControls. See [the MIT license](THREE-LICENSE.txt).
+
+### Vercel install-first PWA migration
+The Vercel origin shows an installation-only landing screen in regular browser tabs. Android Chromium can use its browser install prompt; iPhone and iPad Safari require Share → Add to Home Screen. The original 3D viewer is loaded only in standalone display mode. If the app is removed, a browser visit shows the install screen again: no persistent installed flag is used. Browsers and operating systems control whether links launch installed apps; a website cannot force installation or universally force deep-link launching. The UI gate is not DRM.
+During migration the original GitHub Pages URL retains its old viewer behavior; move to the Vercel URL once it has been verified. No reference photos are published.

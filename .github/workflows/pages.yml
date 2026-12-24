@@ -24,7 +24,8 @@ jobs:
       - name: Stage only the viewer and its dependencies
         run: |
           mkdir public
-          cp index.html app.js model.js three.js THREE-LICENSE.txt public/
+          cp index.html app.js model.js three.js THREE-LICENSE.txt install-gate.js manifest.webmanifest sw.js public/
+          cp -r icons public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
