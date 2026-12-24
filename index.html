@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Palm Court · A 3D neighborhood</title>
+<meta name="theme-color" content="#17211f">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18251d;color:#fff;font:14px system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;overscroll-behavior:none}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,aside,nav,#pins,#loader,#walk,#joystick,#hint{position:fixed}
+header{top:max(18px,env(safe-area-inset-top));left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px;font:600 24px Georgia,serif;letter-spacing:-.8px;color:#172821;text-shadow:0 1px 6px #ffffff85;background:#f1f3e5c9;border-radius:25px;padding:4px 14px 4px 8px}
+.brand svg{width:32px;height:35px}body.dark .brand,body.aerial .brand{background:#16221f99;color:white;text-shadow:0 1px 6px #111}
+.glass,.pin{background:rgba(18,27,25,.82);border:1px solid #ffffff36;border-radius:28px;box-shadow:0 4px 18px #15100e2b;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:30px;height:42px;min-width:42px;gap:7px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #d4f492}button:active{opacity:.74}button[aria-pressed=true]{background:#dcf6ac;color:#22311f}
+svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+#time,nav{display:flex;align-items:center;padding:4px}#time button{height:36px;padding:0 13px;font-size:13px;font-weight:550}
+aside{right:21px;top:50%;transform:translateY(-50%);display:grid;padding:4px;gap:3px}
+nav{bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:3px;white-space:nowrap}nav #place{width:158px;font-weight:550;letter-spacing:.15px}nav .sep{width:1px;height:22px;background:#ffffff3d;margin:0 4px}
+#pins{pointer-events:none;inset:0}.pin{position:absolute;transform:translate(-50%,-100%);font-size:12px;height:30px;padding:0 12px}.pin:before{content:"";width:7px;height:7px;border-radius:10px;background:#d4f492}
+#loader{inset:0;display:grid;place-content:center;text-align:center;background:#1a2a20;z-index:5;line-height:2;letter-spacing:.06em;padding:30px}#loader b{font:32px Georgia,serif;color:#dcf6ac}
+#hint{bottom:90px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;background:#151e1aa6;border-radius:22px;padding:7px 14px;pointer-events:none;transition:opacity .35s}
+#joystick{bottom:116px;left:23px;width:96px;height:96px;touch-action:none;border-radius:100%;background:#10221755;border:1px solid #fff9;display:grid;place-items:center}#joystick i{border-radius:100%;width:41px;height:41px;background:#dcf6ac;pointer-events:none}
+#list{bottom:63px;left:50%;transform:translateX(-50%);padding:8px;position:absolute;width:215px;border-radius:22px}#list button{width:100%;justify-content:start;padding:0 16px}
+[hidden]{display:none!important}
+@media(hover:hover){button:not([aria-pressed=true]):hover{background-color:#ffffff29}}
+@media(max-width:600px){header{left:14px;right:12px}.brand{font-size:20px;gap:5px}.brand svg{width:24px}#time button{padding:0 10px}aside{right:11px}nav #place{width:122px;font-size:13px}nav{gap:0;bottom:max(15px,env(safe-area-inset-bottom))}nav .sep{margin:0 2px}#hint{bottom:79px}#time{padding:3px}#time svg{width:16px}.pin{font-size:11px}}
+@media(max-height:480px){aside{top:56%;right:10px}header{top:8px}nav{bottom:8px}#hint{display:none}aside button{height:36px}#list button{height:32px}}
+</style>
+</head>
+<body>
+<canvas aria-label="Interactive 3D neighborhood"></canvas><div id="pins"></div>
+<header><div class="brand"><svg viewBox="0 0 36 36"><path d="M13 32Q22 20 17 11M17 11Q8 2 2 16Q8 11 17 11Q6 13 7 22Q11 16 17 11Q20 14 21 22Q25 16 17 11Q27 7 34 15Q31 4 17 11Q25 2 29 4Q21 0 17 11Q16 3 8 3Q15 7 17 11M5 32H27"/></svg>Palm Court</div><div id="time" class="glass"><button id="day" aria-pressed="true">Day</button><button id="night" aria-pressed="false">Night</button></div></header>
+<aside class="glass"><button id="plus" title="Zoom in"></button><button id="minus" title="Zoom out"></button><button id="home" title="Reset view"></button><button id="labels" aria-pressed="false" title="Explore landmarks"></button><button id="full" title="Fullscreen"></button></aside>
+<div id="hint"></div><div id="joystick" hidden><i></i></div>
+<nav class="glass"><div id="list" class="glass" hidden></div><button id="prev" title="Previous view"></button><button id="place" aria-expanded="false">Balcony</button><button id="next" title="Next view"></button><div class="sep"></div><button id="wide" title="Panorama" aria-pressed="false"></button><button id="foot" title="Walk" aria-pressed="false"></button></nav>
+<div id="loader"><b>Palm Court</b><span>Growing the grove…</span></div>
+<script type="module">import('./app.js').catch(e=>{document.querySelector('#loader span').textContent='This scene needs WebGL 2. Try opening it in Chrome with graphics acceleration on.';console.error(e)})</script>
+</body></html>
