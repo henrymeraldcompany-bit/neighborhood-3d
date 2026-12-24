@@ -20,18 +20,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - name: Prepare Android SDK and resources
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
           mkdir -p build/android/res/drawable build/android/gen build/android/classes build/android/dex
           cp icons/palm-192.png build/android/res/drawable/palm_court.png
       - name: Compile, sign, and verify APK
         shell: bash
         run: |
           set -euo pipefail
-          SDK="$ANDROID_HOME"
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           BT="$SDK/build-tools/35.0.0"
           JAR="$SDK/platforms/android-35/android.jar"
           OUT=build/android
