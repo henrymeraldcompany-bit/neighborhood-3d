@@ -52,7 +52,9 @@ public final class MainActivity extends Activity {
         errorPanel.addView(errorText, new LinearLayout.LayoutParams(-1, -2));
         Button retry = new Button(this);
         retry.setText("Try again");
-        retry.setOnClickListener(view -> loadHome());
+        retry.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) { loadHome(); }
+        });
         errorPanel.addView(retry, new LinearLayout.LayoutParams(-2, -2));
         root.addView(errorPanel, new FrameLayout.LayoutParams(-1, -1));
         errorPanel.setVisibility(View.GONE);
